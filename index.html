@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>LocalConnect | Community Problem-Solution Platform</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css"/>
+
+<style>
+body{margin:0;font-family: Arial, sans-serif;background:#f4f6f9;}
+nav{background:#1f2d3d;color:white;padding:15px 30px;display:flex;justify-content:space-between;align-items:center;}
+nav h2{margin:0;}
+nav a{color:white;text-decoration:none;margin-left:20px;font-weight:bold;cursor:pointer;}
+nav a:hover{color:#3498db;}
+.hero{background:#3498db;color:white;text-align:center;padding:70px 20px;}
+.hero h1{font-size:40px;margin-bottom:15px;}
+.hero p{font-size:18px;max-width:700px;margin:auto;}
+.hero button{margin-top:25px;padding:12px 25px;border:none;border-radius:5px;background:white;color:#3498db;font-size:16px;cursor:pointer;font-weight:bold;}
+section{padding:50px 20px;}
+.page{display:none;}
+.active{display:block;}
+h2{text-align:center;margin-bottom:40px;}
+.problems{display:flex;justify-content:center;gap:20px;flex-wrap:wrap;}
+.problem-card{background:white;width:300px;padding:20px;border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,0.1);}
+.status{padding:5px 12px;border-radius:20px;font-size:12px;color:white;}
+.pending{background:#e74c3c;}
+.solved{background:#27ae60;}
+form{max-width:500px;margin:20px auto;background:white;padding:20px;border-radius:10px;box-shadow:0 2px 8px rgba(0,0,0,0.1);}
+input, select, textarea{width:100%;padding:8px;margin:10px 0;}
+button{padding:8px 12px;border:none;border-radius:5px;cursor:pointer;}
+.submitBtn{background:#3498db;color:white;width:100%;}
+.voiceBtn{background:#27ae60;color:white;width:100%;margin-bottom:10px;}
+.stats{display:flex;justify-content:center;gap:40px;flex-wrap:wrap;}
+.stat-box{background:white;width:200px;padding:30px;text-align:center;border-radius:10px;box-shadow:0 3px 10px rgba(0,0,0,0.1);}
+.stat-box h3{font-size:35px;margin:0;}
+#map{height:500px;width:90%;margin:20px auto;border-radius:10px;box-shadow:0 2px 10px rgba(0,0,0,0.2);}
+.solution-box{background:white;width:600px;margin:20px auto;padding:20px;border-radius:10px;box-shadow:0 2px 10px rgba(0,0,0,0.1);}
+.upvote-btn{background:#27ae60;color:white;margin-top:10px;}
+.authority-box{background:white;width:700px;margin:20px auto;padding:20px;border-radius:10px;box-shadow:0 2px 10px rgba(0,0,0,0.1);}
+.escalate-btn{background:#e74c3c;color:white;margin-top:10px;}
+.filter-box{max-width:700px;margin:20px auto;display:flex;gap:10px;flex-wrap:wrap;}
+footer{background:#1f2d3d;color:white;text-align:center;padding:20px;}
+
+/* -------- STATUS TIMELINE -------- */
+.timeline{
+display:flex;
+justify-content:space-between;
+margin-top:15px;
+font-size:13px;
+flex-wrap:wrap;
+}
+
+.timeline span{
+padding:5px 8px;
+border-radius:20px;
+background:#ddd;
+margin:5px 3px;
+}
+
+.timeline .active-stage{
+background:#3498db;
+color:white;
+font-weight:bold;
+}
+/* -------- EMERGENCY SYSTEM -------- */
+
+.emergency-badge{
+background:#c0392b;
+color:white;
+padding:5px 10px;
+border-radius:20px;
+font-size:12px;
+font-weight:bold;
+display:inline-block;
+margin-top:8px;
+animation:blink 1s infinite alternate;
+}
+
+@keyframes blink{
+from{opacity:1;}
+to{opacity:0.6;}
+}
+
+.emergency-card{
+border:2px solid #e74c3c;
+box-shadow:0 0 15px rgba(231,76,60,0.5);
+}
+
+/* -------- TRANSPARENCY SCORE -------- */
+
+.transparency-box{
+margin-top:12px;
+}
+
+.progress-bar{
+width:100%;
+height:12px;
+background:#ddd;
+border-radius:20px;
+overflow:hidden;
+margin-top:5px;
+}
+
+.progress-fill{
+height:100%;
+width:0%;
+background:#27ae60;
+transition:0.4s ease;
+}
+
+</style>
+</head>
+
+<body>
+
+<nav>
+<h2>LocalConnect</h2>
+<div>
+<a onclick="showPage('homePage')">Home</a>
+<a onclick="showPage('problemsPage')">Problems</a>
+<a onclick="showPage('locationPage')">Location</a>
+<a onclick="showPage('solutionsPage')">Solutions</a>
+<a onclick="showPage('authoritiesPage')">Authorities</a>
+<a onclick="showPage('loginPage')">Login</a>
+</div>
+</nav>
+
+<!-- AUTHORITIES PAGE -->
+<div id="authoritiesPage" class="page">
+<section>
+<h2>Authorities & Departments</h2>
+<div class="authority-box">
+<h3>Road & Transport Department</h3>
+<p><b>Contact:</b> roaddept@local.gov | +91 9000000001</p>
+<p><b>Status Update:</b> 12 road repairs in progress.</p>
+<button class="escalate-btn" onclick="alert('Issue Escalated to Senior Officer (Demo)')">Escalate Issue</button>
+</div>
+</section>
+</div>
+
+<!-- LOGIN PAGE -->
+<div id="loginPage" class="page">
+<section>
+<h2>Login</h2>
+<form onsubmit="event.preventDefault(); alert('Login Successful (Demo)');">
+<input type="email" placeholder="Enter Email" required>
+<input type="password" placeholder="Enter Password" required>
+<button class="submitBtn">Login</button>
+</form>
+</section>
+</div>
+
+<!-- SOLUTIONS PAGE -->
+<div id="solutionsPage" class="page">
+<section>
+<h2>Community Solutions</h2>
+<div class="solution-box">
+<h3>Problem: Road Potholes</h3>
+<p><b>Community Suggestion:</b> Temporary patching using asphalt mix.</p>
+<p><b>Authority Response:</b> Repair scheduled within 7 days.</p>
+<p>Upvotes: <span id="vote1">0</span></p>
+<button class="upvote-btn" onclick="upvote('vote1')">Upvote</button>
+</div>
+</section>
+</div>
+
+<!-- HOME PAGE -->
+<div id="homePage" class="page active">
+<div class="hero">
+<h1>Smart Community Problem-Solution Platform</h1>
+<p>Report local issues and collaborate with authorities.</p>
+<button onclick="showPage('problemsPage')">Report a Problem</button>
+</div>
+<section>
+<h2>Recent Problems</h2>
+<div class="problems" id="problemList"></div>
+</section>
+<section>
+<h2>Platform Statistics</h2>
+<div class="stats">
+<div class="stat-box"><h3 id="total">0</h3><p>Total Problems</p></div>
+<div class="stat-box"><h3 id="solved">0</h3><p>Solved</p></div>
+<div class="stat-box"><h3 id="pending">0</h3><p>Pending</p></div>
+</div>
+</section>
+</div>
+
+<!-- PROBLEMS PAGE -->
+<div id="problemsPage" class="page">
+<section>
+<h2>Upload New Problem</h2>
+<form onsubmit="addProblem(event)">
+<input type="text" id="title" placeholder="Problem Title" required>
+<input type="text" id="location" placeholder="Location" required>
+
+<select id="category" required>
+<option value="">Select Category</option>
+<option>Road</option>
+<option>Garbage</option>
+<option>Water</option>
+<option>Electricity</option>
+<option>Drainage</option>
+<option>Traffic</option>
+<option>Public Safety</option>
+<option>Noise</option>
+<option>Other</option>
+</select>
+
+<!-- 🎤 Voice Button Added -->
+<button type="button" class="voiceBtn" onclick="startVoice()">🎤 Speak Description</button>
+
+<textarea id="description" placeholder="Problem Description" required oninput="detectCategory()"></textarea>
+
+<label style="display:flex;align-items:center;gap:8px;">
+<input type="checkbox" id="emergencyFlag">
+🚨 Mark as Emergency
+</label>
+
+<button class="submitBtn">Submit Problem</button>
+</form>
+</section>
+
+<section>
+<h2>Filter Problems</h2>
+<div class="filter-box">
+<input type="text" id="filterLocation" placeholder="Filter by Location" oninput="filterProblems()">
+<select id="filterCategory" onchange="filterProblems()">
+<option value="">All Categories</option>
+<option>Road</option>
+<option>Garbage</option>
+<option>Water</option>
+<option>Electricity</option>
+<option>Drainage</option>
+<option>Traffic</option>
+<option>Public Safety</option>
+<option>Noise</option>
+<option>Other</option>
+</select>
+</div>
+</section>
+
+<section>
+<h2>All Reported Issues</h2>
+<div class="problems" id="allProblems"></div>
+</section>
+</div>
+
+<!-- LOCATION PAGE -->
+<div id="locationPage" class="page">
+<section>
+<h2>Select Problem Location</h2>
+<div id="map"></div>
+</section>
+</div>
+
+<footer>
+© 2026 LocalConnect | Community Platform
+</footer>
+
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+
+<script>
+
+/* ---------------- PAGE NAVIGATION ---------------- */
+
+function showPage(pageId){
+document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+document.getElementById(pageId).classList.add("active");
+if(pageId==="locationPage"){
+setTimeout(()=>{ map.invalidateSize(); },300);
+}
+}
+
+/* ---------------- VOICE TO TEXT ---------------- */
+
+function startVoice(){
+if (!('webkitSpeechRecognition' in window)) {
+alert("Voice recognition not supported in this browser. Use Chrome.");
+return;
+}
+let recognition = new webkitSpeechRecognition();
+recognition.lang = "en-IN";
+recognition.start();
+recognition.onresult = function(event) {
+document.getElementById("description").value =
+event.results[0][0].transcript;
+detectCategory();
+};
+}
+
+/* ---------------- AUTO CATEGORY ---------------- */
+
+function detectCategory(){
+let text=document.getElementById("description").value.toLowerCase();
+document.getElementById("category").value=autoCategorize(text);
+}
+
+function autoCategorize(text){
+if(text.includes("pothole")||text.includes("road")) return "Road";
+if(text.includes("garbage")||text.includes("trash")) return "Garbage";
+if(text.includes("water")||text.includes("pipe")) return "Water";
+if(text.includes("electric")||text.includes("power")) return "Electricity";
+if(text.includes("drain")) return "Drainage";
+if(text.includes("traffic")) return "Traffic";
+if(text.includes("crime")||text.includes("safety")) return "Public Safety";
+if(text.includes("noise")) return "Noise";
+return "Other";
+}
+
+/* ---------------- DEPARTMENT ASSIGNMENT ---------------- */
+
+function getDepartment(category){
+switch(category){
+case "Road": return "Road & Transport Department";
+case "Garbage": return "Sanitation Department";
+case "Water": return "Water Supply Board";
+case "Electricity": return "Electricity Board";
+case "Drainage": return "Municipal Drainage Dept";
+case "Traffic": return "Traffic Police";
+case "Public Safety": return "Police Department";
+case "Noise": return "Municipal Control Board";
+default: return "General Municipal Office";
+}
+}
+
+/* ---------------- DUPLICATE DETECTION ---------------- */
+
+function isDuplicate(title, location){
+let existingCards = document.querySelectorAll("#allProblems .problem-card");
+title = title.toLowerCase();
+location = location.toLowerCase();
+
+for(let card of existingCards){
+let existingTitle = card.querySelector("h3").innerText.toLowerCase();
+let existingLocation = card.dataset.location;
+
+let sameLocation = existingLocation.includes(location);
+
+let words = title.split(" ");
+let matchCount = 0;
+
+words.forEach(word=>{
+if(word.length > 3 && existingTitle.includes(word)){
+matchCount++;
+}
+});
+
+if(sameLocation && matchCount > 0){
+return true;
+}
+}
+return false;
+}
+
+/* ---------------- TIMELINE ---------------- */
+
+function createTimeline(stage=0){
+let stages = ["📝 Reported","👀 Reviewed","🛠 In Progress","✅ Resolved"];
+let html = '<div class="timeline">';
+stages.forEach((s,index)=>{
+if(index===stage){
+html+=`<span class="active-stage">${s}</span>`;
+}else{
+html+=`<span>${s}</span>`;
+}
+});
+html+='</div>';
+return html;
+}
+
+/* ---------------- TRANSPARENCY SCORE ---------------- */
+
+function getTransparencyScore(stage){
+return (stage + 1) * 25;
+}
+
+/* ---------------- ADD PROBLEM (FINAL CLEAN) ---------------- */
+
+function addProblem(event){
+event.preventDefault();
+
+let title=document.getElementById("title").value;
+let location=document.getElementById("location").value;
+let category=document.getElementById("category").value;
+let isEmergency=document.getElementById("emergencyFlag")?.checked;
+
+/* Duplicate Check */
+if(isDuplicate(title, location)){
+alert("⚠ Similar issue already reported in your area");
+return;
+}
+
+let department = getDepartment(category);
+
+let card=document.createElement("div");
+card.className="problem-card";
+card.dataset.status="pending";
+card.dataset.stage="0";
+card.dataset.location=location.toLowerCase();
+card.dataset.category=category;
+
+if(isEmergency){
+card.classList.add("emergency-card");
+}
+
+/* Emergency Badge */
+let emergencyHTML = isEmergency ? 
+`<div class="emergency-badge">🚨 EMERGENCY</div>` : "";
+
+card.innerHTML=`
+<h3>${title}</h3>
+<p><b>Location:</b> ${location}</p>
+<p><b>Category:</b> ${category}</p>
+<div class="dept-tag">🏢 Assigned to: ${department}</div>
+${emergencyHTML}
+<span class="status pending">Pending</span>
+${createTimeline(0)}
+
+<div class="transparency-box">
+<p><b>📊 Transparency Score:</b> <span class="score-text">25%</span></p>
+<div class="progress-bar">
+<div class="progress-fill" style="width:25%"></div>
+</div>
+</div>
+
+<button onclick="advanceStage(this)" 
+style="margin-top:10px;background:#3498db;color:white;">
+Update Status
+</button>
+`;
+
+/* Emergency goes on top */
+if(isEmergency){
+document.getElementById("allProblems").prepend(card);
+document.getElementById("problemList").prepend(card.cloneNode(true));
+}else{
+document.getElementById("allProblems").appendChild(card);
+document.getElementById("problemList").appendChild(card.cloneNode(true));
+}
+
+updateStats();
+event.target.reset();
+}
+
+/* ---------------- STATUS UPDATE ---------------- */
+
+function advanceStage(btn){
+let card = btn.parentElement;
+let stage = parseInt(card.dataset.stage);
+
+if(stage < 3){
+stage++;
+card.dataset.stage = stage;
+
+/* Update Timeline */
+card.querySelector(".timeline").outerHTML = createTimeline(stage);
+
+/* Update Transparency */
+let score = getTransparencyScore(stage);
+card.querySelector(".score-text").innerText = score + "%";
+card.querySelector(".progress-fill").style.width = score + "%";
+
+/* If Resolved */
+if(stage===3){
+card.querySelector(".status").className="status solved";
+card.querySelector(".status").innerText="Resolved";
+}
+}
+}
+
+/* ---------------- STATS ---------------- */
+
+function updateStats(){
+let cards=document.querySelectorAll(".problem-card");
+let total=cards.length;
+let solved=document.querySelectorAll(".status.solved").length;
+let pending=total-solved;
+
+document.getElementById("total").innerText=total;
+document.getElementById("solved").innerText=solved;
+document.getElementById("pending").innerText=pending;
+}
+
+/* ---------------- MAP ---------------- */
+
+let map=L.map('map').setView([20.5937,78.9629],5);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19}).addTo(map);
+let marker;
+map.on('click',function(e){
+if(marker) map.removeLayer(marker);
+marker=L.marker(e.latlng).addTo(map);
+});
+
+</script>
+
+</body>
+</html>
